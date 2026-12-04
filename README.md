@@ -2,8 +2,6 @@
 
 A reinforcement learning project using **Gymnasium (`LunarLander-v3`)** and **Stable-Baselines3 (PPO)** to train a rocket lander from scratch, demonstrate **reward hacking** with a naive per-frame hover bonus, and fix it using **potential-based reward shaping** plus a per-frame time fee.
 
-For full A-to-Z technical details, Mermaid architecture/workflow diagrams, and PPO configuration, see [ARCHITECTURE.md](ARCHITECTURE.md).
-
 ---
 
 ## Results Summary
