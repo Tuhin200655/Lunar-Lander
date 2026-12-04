@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+early_access: false
+
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "main"
+  path_filters:
+    - "!outputs/**"
+    - "!uv.lock"
+  path_instructions:
+    - path: "src/wrappers.py"
+      instructions: >
+        Verify Gymnasium Wrapper contracts, ensure raw_reward is preserved in info,
+        and check that potential-based shaping does not introduce terminal-state leaks
+        or reward-hacking incentives.
+    - path: "src/evaluate.py"
+      instructions: >
+        Ensure evaluation runs on the unwrapped LunarLander-v3 environment so custom
+        shaping bonuses never inflate reported task performance.
+    - path: "tests/**/*.py"
+      instructions: >
+        Verify deterministic test isolation and coverage of edge cases for each wrapper.
+    - path: "site/**"
+      instructions: >
+        Check static HTML/CSS accessibility, responsive layout, and asset paths.
+
+chat:
+  auto_reply: true

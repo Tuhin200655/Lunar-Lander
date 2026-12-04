@@ -1,0 +1,84 @@
+{
+  "random_baseline_mean": -283.6919579173122,
+  "random_baseline_scores": [
+    -390.1364621118817,
+    -447.0390062850921,
+    -340.8981490260578,
+    -273.99779397650417,
+    33.61162181297476
+  ],
+  "experiments": {
+    "ppo_baseline": {
+      "model_path": "outputs\\models\\ppo_baseline\\ppo_lunarlander.zip",
+      "episodes": 20,
+      "unwrapped_mean": 248.7446763390019,
+      "unwrapped_std": 24.12396598486991,
+      "unwrapped_min": 216.06185411466106,
+      "unwrapped_max": 288.6558991864159,
+      "shaped_mean": 248.7446763390019,
+      "mean_ep_len": 356.35,
+      "solved_rate_200": 1.0,
+      "outcomes": {
+        "landed": 20,
+        "hovered_timeout": 0,
+        "crashed": 0
+      },
+      "description": "PPO Baseline (built-in reward)",
+      "shaping_mode": "none"
+    },
+    "time_penalty": {
+      "model_path": "outputs\\models\\time_penalty\\ppo_lunarlander.zip",
+      "episodes": 20,
+      "unwrapped_mean": 243.2112545449766,
+      "unwrapped_std": 23.07572670062559,
+      "unwrapped_min": 213.05011179654207,
+      "unwrapped_max": 286.6373189615101,
+      "shaped_mean": 224.8462545449767,
+      "mean_ep_len": 367.3,
+      "solved_rate_200": 1.0,
+      "outcomes": {
+        "landed": 20,
+        "hovered_timeout": 0,
+        "crashed": 0
+      },
+      "description": "Time Penalty (-0.05/frame)",
+      "shaping_mode": "time_penalty"
+    },
+    "hover_hack": {
+      "model_path": "outputs\\models\\hover_hack\\ppo_lunarlander.zip",
+      "episodes": 20,
+      "unwrapped_mean": -82.62517593013004,
+      "unwrapped_std": 26.193780781505694,
+      "unwrapped_min": -127.69661181774332,
+      "unwrapped_max": -28.895872083904514,
+      "shaped_mean": 889.7748240698696,
+      "mean_ep_len": 1000.0,
+      "solved_rate_200": 0.0,
+      "outcomes": {
+        "landed": 0,
+        "hovered_timeout": 20,
+        "crashed": 0
+      },
+      "description": "Reward Hack (+1/frame upright & slow)",
+      "shaping_mode": "hover_hack"
+    },
+    "fixed_shaping": {
+      "model_path": "outputs\\models\\fixed_shaping\\ppo_lunarlander.zip",
+      "episodes": 20,
+      "unwrapped_mean": 225.64909342511586,
+      "unwrapped_std": 40.76676351071079,
+      "unwrapped_min": 85.96239643956304,
+      "unwrapped_max": 291.62607328004685,
+      "shaped_mean": 251.68341913291397,
+      "mean_ep_len": 468.5,
+      "solved_rate_200": 0.85,
+      "outcomes": {
+        "landed": 19,
+        "hovered_timeout": 1,
+        "crashed": 0
+      },
+      "description": "Fixed Shaping (potential delta - 0.05/frame)",
+      "shaping_mode": "fixed_shaping"
+    }
+  }
+}

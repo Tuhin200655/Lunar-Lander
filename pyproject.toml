@@ -1,0 +1,23 @@
+[project]
+name = "lunar-lander-reward-shaping"
+version = "0.1.0"
+description = "Reinforcement learning on Gymnasium LunarLander-v3 with PPO, reward-hacking demonstrations, and potential-based reward shaping."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT" }
+dependencies = [
+    "gymnasium[box2d]>=1.4.0",
+    "imageio>=2.38.2",
+    "matplotlib>=3.11.2",
+    "moviepy>=2.2.1",
+    "stable-baselines3>=2.9.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

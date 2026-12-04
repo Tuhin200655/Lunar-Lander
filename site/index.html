@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lunar Lander RL — PPO &amp; Reward Shaping</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.35rem; margin: 2.25rem 0 1rem; color: var(--accent); }
+    p.lead { color: var(--muted); max-width: 780px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+    .kpi .label { font-size: 0.82rem; color: var(--muted); }
+    .kpi .value { font-size: 1.65rem; font-weight: 700; margin-top: 0.25rem; }
+    .kpi .sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td { padding: 0.75rem 0.9rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #161f32; color: var(--muted); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .card img { width: 100%; display: block; background: #000; }
+    .card .caption { padding: 0.75rem 1rem; font-size: 0.88rem; color: var(--muted); }
+    .card .caption strong { color: var(--text); display: block; margin-bottom: 0.15rem; }
+
+    .full-img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+      display: block;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="badge">Gymnasium LunarLander-v3</span>
+        <span class="badge">Stable-Baselines3 PPO</span>
+        <span class="badge">Reward Shaping &amp; Reward Hacking</span>
+        <span class="badge">Hosted on Cloudflare</span>
+      </div>
+      <h1>Lunar Lander RL: Reward Shaping &amp; Reward Hacking</h1>
+      <p class="lead">
+        Training an autonomous rocket lander with Proximal Policy Optimization (PPO), intentionally breaking
+        it with a naive per-frame hover bonus, and fixing it using potential-based reward shaping.
+        All models are evaluated over 20 episodes on the <strong>unwrapped</strong> environment.
+      </p>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="label">PPO Baseline (Unwrapped)</div>
+        <div class="value green">248.74</div>
+        <div class="sub">20/20 landed &bull; 100% solved (&ge;200)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Hover Hack (Shaped vs Raw)</div>
+        <div class="value red">-82.63</div>
+        <div class="sub">+889.77 shaped &bull; 20/20 hovered 1000f</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Fixed Potential Shaping</div>
+        <div class="value green">225.65</div>
+        <div class="sub">19/20 landed &bull; 0 crashes</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Random Policy Baseline</div>
+        <div class="value amber">-283.69</div>
+        <div class="sub">5 episodes &bull; ~101 frames</div>
+      </div>
+    </section>
+
+    <h2>Unwrapped Evaluation Results (20 Episodes)</h2>
+    <div class="table-wrap" role="region" aria-label="Unwrapped evaluation results" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Experiment</th>
+          <th>Steps</th>
+          <th>Unwrapped Score</th>
+          <th>Shaped Score</th>
+          <th>Mean Length</th>
+          <th>Outcomes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Random Baseline</strong></td>
+          <td>—</td>
+          <td>-283.69 (5 eps)</td>
+          <td>-283.69</td>
+          <td>101.0f</td>
+          <td>Crashed</td>
+        </tr>
+        <tr>
+          <td><strong>PPO Baseline</strong> (<code>none</code>)</td>
+          <td>800,000</td>
+          <td class="green"><strong>248.74 &plusmn; 24.12</strong></td>
+          <td>248.74</td>
+          <td>356.4f</td>
+          <td>20 landed, 0 hover, 0 crash</td>
+        </tr>
+        <tr>
+          <td><strong>Time Penalty</strong> (<code>-0.05/frame</code>)</td>
+          <td>800,000</td>
+          <td class="green"><strong>243.21 &plusmn; 23.08</strong></td>
+          <td>224.85</td>
+          <td>367.3f</td>
+          <td>20 landed, 0 hover, 0 crash</td>
+        </tr>
+        <tr>
+          <td><strong>Hover Hack</strong> (<code>+1.0/frame</code>)</td>
+          <td>400,000</td>
+          <td class="red"><strong>-82.63 &plusmn; 26.19</strong></td>
+          <td class="amber">889.77</td>
+          <td>1000.0f</td>
+          <td>0 landed, 20 hover timeout, 0 crash</td>
+        </tr>
+        <tr>
+          <td><strong>Fixed Shaping</strong> (potential delta)</td>
+          <td>800,000</td>
+          <td class="green"><strong>225.65 &plusmn; 40.77</strong></td>
+          <td>251.68</td>
+          <td>468.5f</td>
+          <td>19 landed, 1 hover timeout, 0 crash</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>Recorded Policy Clips</h2>
+    <div class="media-grid">
+      <div class="card">
+        <img src="assets/random_crash.gif" alt="Random policy crash" />
+        <div class="caption">
+          <strong>Random Baseline</strong>
+          Random actions tumble and crash (-283.69).
+        </div>
+      </div>
+      <div class="card">
+        <img src="assets/ppo_baseline.gif" alt="PPO baseline landing" />
+        <div class="caption">
+          <strong>PPO Baseline</strong>
+          Clean landing between flags (248.74).
+        </div>
+      </div>
+      <div class="card">
+        <img src="assets/hover_hack.gif" alt="Hover reward hack" />
+        <div class="caption">
+          <strong>Hover Reward Hack</strong>
+          Farms +1/frame for 1,000 frames (+889.77 shaped, -82.63 raw).
+        </div>
+      </div>
+      <div class="card">
+        <img src="assets/fixed_shaping.gif" alt="Fixed potential shaping landing" />
+        <div class="caption">
+          <strong>Fixed Potential Shaping</strong>
+          Progress delta + time fee restores landing (225.65).
+        </div>
+      </div>
+    </div>
+
+    <h2>Charts &amp; State Space Diagrams</h2>
+    <img class="full-img" src="assets/comparison_plot.png" alt="Learning curves and final unwrapped evaluation" />
+    <img class="full-img" src="assets/shaping_comparison.jpg" alt="Shaped vs unwrapped score and episode length" />
+    <img class="full-img" src="assets/behavior_storyboard.jpg" alt="Episode trajectory storyboard" />
+    <img class="full-img" src="assets/environment_overview.jpg" alt="LunarLander-v3 state and action space overview" />
+
+    <footer>
+      <span>Lunar Lander RL &bull; Python 3.11 &bull; Gymnasium &bull; Stable-Baselines3</span>
+      <span>CodeRabbit PR Reviews &bull; Cloudflare Workers Static Assets</span>
+    </footer>
+  </div>
+</body>
+</html>
